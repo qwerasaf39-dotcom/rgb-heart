@@ -1,1 +1,614 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>Senin İçin ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background:
+        radial-gradient(circle at center, #21002d 0%, #08000d 45%, #020203 100%);
+    overflow: hidden;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+}
+
+.message {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    width: 90%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.title {
+    font-size: clamp(32px, 8vw, 75px);
+    font-weight: bold;
+
+    background: linear-gradient(
+        90deg,
+        #ff0080,
+        #00ffff,
+        #7a00ff,
+        #ff0080
+    );
+
+    background-size: 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    animation: rgbText 4s linear infinite;
+
+    text-shadow:
+        0 0 20px rgba(255,255,255,.2);
+}
+
+.subtitle {
+    margin-top: 20px;
+    font-size: clamp(17px, 3vw, 25px);
+    line-height: 1.6;
+
+    opacity: 0;
+
+    animation: none;
+}
+
+.small {
+    margin-top: 18px;
+    font-size: clamp(14px, 2.5vw, 19px);
+    opacity: 0;
+}
+
+.showMessage {
+    animation: appear 2s ease forwards;
+}
+
+.showText {
+    animation: textAppear 3s ease forwards;
+}
+
+.showSmall {
+    animation: textAppear 3s ease forwards;
+    animation-delay: 2s;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%) scale(.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes textAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes rgbText {
+
+    0% {
+        background-position: 0%;
+    }
+
+    100% {
+        background-position: 300%;
+    }
+}
+
+button {
+
+    position: fixed;
+
+    bottom: 30px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    padding: 12px 28px;
+
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 30px;
+
+    background: rgba(255,255,255,.08);
+
+    color: white;
+
+    font-size: 15px;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(10px);
+
+    transition: .3s;
+}
+
+button:hover {
+
+    background: rgba(255,255,255,.18);
+
+    transform:
+        translateX(-50%)
+        scale(1.08);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="message" id="message">
+
+    <div class="title">
+        SENİ SEVİYORUM ❤️
+    </div>
+
+    <div class="subtitle" id="subtitle">
+        Hayatıma girdiğin için çok şanslıyım.<br>
+        Seninle geçirdiğim her an benim için çok değerli.<br>
+        İyi ki varsın, iyi ki benimlesin. ❤️
+    </div>
+
+    <div class="small" id="small">
+        Her şeyden çok seni önemsiyorum. 💖
+    </div>
+
+</div>
+
+<button onclick="restart()">
+    Baştan İzle ❤️
+</button>
+
+
+<script>
+
+const canvas =
+    document.getElementById("canvas");
+
+const ctx =
+    canvas.getContext("2d");
+
+const message =
+    document.getElementById("message");
+
+const subtitle =
+    document.getElementById("subtitle");
+
+const small =
+    document.getElementById("small");
+
+
+let points = [];
+
+let progress = 0;
+
+let rgb = 0;
+
+let particles = [];
+
+
+// =====================================
+// EKRAN
+// =====================================
+
+function resize() {
+
+    canvas.width =
+        window.innerWidth;
+
+    canvas.height =
+        window.innerHeight;
+}
+
+resize();
+
+window.addEventListener(
+    "resize",
+    resize
+);
+
+
+// =====================================
+// KALP
+// =====================================
+
+const totalPoints = 300;
+
+for (
+    let i = 0;
+    i <= totalPoints;
+    i++
+) {
+
+    const t =
+        Math.PI * 2 * i / totalPoints;
+
+    const x =
+        16 * Math.pow(
+            Math.sin(t),
+            3
+        );
+
+    const y =
+        13 * Math.cos(t)
+        - 5 * Math.cos(2 * t)
+        - 2 * Math.cos(3 * t)
+        - Math.cos(4 * t);
+
+    points.push({
+        x: x,
+        y: y
+    });
+}
+
+
+// =====================================
+// YILDIZLAR
+// =====================================
+
+function createParticles() {
+
+    particles = [];
+
+    for (
+        let i = 0;
+        i < 140;
+        i++
+    ) {
+
+        particles.push({
+
+            x:
+                Math.random() *
+                canvas.width,
+
+            y:
+                Math.random() *
+                canvas.height,
+
+            size:
+                Math.random() * 2 + .5,
+
+            speed:
+                Math.random() *
+                .02 + .005,
+
+            alpha:
+                Math.random() *
+                Math.PI * 2
+        });
+    }
+}
+
+createParticles();
+
+
+// =====================================
+// RGB
+// =====================================
+
+function rgbColor(offset = 0) {
+
+    const r =
+        Math.sin(
+            (rgb + offset) *
+            Math.PI / 180
+        ) * 127 + 128;
+
+    const g =
+        Math.sin(
+            (rgb + offset + 120) *
+            Math.PI / 180
+        ) * 127 + 128;
+
+    const b =
+        Math.sin(
+            (rgb + offset + 240) *
+            Math.PI / 180
+        ) * 127 + 128;
+
+    return `rgb(${r},${g},${b})`;
+}
+
+
+// =====================================
+// YILDIZLAR
+// =====================================
+
+function drawParticles() {
+
+    particles.forEach(p => {
+
+        p.alpha += p.speed;
+
+        const opacity =
+            (Math.sin(p.alpha) + 1)
+            / 2 * .8 + .1;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(255,255,255,${opacity})`;
+
+        ctx.fill();
+    });
+}
+
+
+// =====================================
+// KALP ÇİZİMİ
+// =====================================
+
+function drawHeart() {
+
+    const scale =
+        Math.min(
+            canvas.width,
+            canvas.height
+        ) / 36;
+
+    const centerX =
+        canvas.width / 2;
+
+    const centerY =
+        canvas.height / 2;
+
+
+    const count =
+        Math.min(
+            Math.floor(progress),
+            points.length
+        );
+
+
+    ctx.beginPath();
+
+
+    for (
+        let i = 0;
+        i < count;
+        i++
+    ) {
+
+        const p =
+            points[i];
+
+        const x =
+            centerX +
+            p.x * scale;
+
+        const y =
+            centerY -
+            p.y * scale;
+
+
+        if (i === 0) {
+
+            ctx.moveTo(x, y);
+
+        } else {
+
+            ctx.lineTo(x, y);
+        }
+    }
+
+
+    ctx.lineWidth = 3;
+
+    ctx.lineCap =
+        "round";
+
+    ctx.lineJoin =
+        "round";
+
+
+    ctx.shadowBlur = 30;
+
+    ctx.shadowColor =
+        rgbColor();
+
+
+    ctx.strokeStyle =
+        rgbColor();
+
+
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+}
+
+
+// =====================================
+// PARILTI PATLAMASI
+// =====================================
+
+function heartExplosion() {
+
+    const centerX =
+        canvas.width / 2;
+
+    const centerY =
+        canvas.height / 2;
+
+
+    for (
+        let i = 0;
+        i < 80;
+        i++
+    ) {
+
+        const angle =
+            Math.random() *
+            Math.PI * 2;
+
+        const distance =
+            100 +
+            Math.random() * 300;
+
+
+        particles.push({
+
+            x:
+                centerX +
+                Math.cos(angle) *
+                distance,
+
+            y:
+                centerY +
+                Math.sin(angle) *
+                distance,
+
+            size:
+                Math.random() * 3 + 1,
+
+            speed:
+                Math.random() *
+                .05 + .02,
+
+            alpha: 0
+        });
+    }
+}
+
+
+// =====================================
+// ANİMASYON
+// =====================================
+
+function draw() {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    rgb += 1.5;
+
+
+    drawParticles();
+
+
+    if (
+        progress <
+        points.length
+    ) {
+
+        progress += .75;
+
+        drawHeart();
+
+    } else {
+
+        drawHeart();
+
+        // Kalp tamamlandıktan sonra mesaj
+        if (
+            message.style.opacity !== "1"
+        ) {
+
+            message.style.opacity = "1";
+
+            message.classList.add(
+                "showMessage"
+            );
+
+            heartExplosion();
+
+            setTimeout(() => {
+
+                subtitle.classList.add(
+                    "showText"
+                );
+
+            }, 1800);
+
+
+            setTimeout(() => {
+
+                small.classList.add(
+                    "showSmall"
+                );
+
+            }, 3500);
+        }
+    }
+
+
+    requestAnimationFrame(draw);
+}
+
+
+// =====================================
+// BAŞTAN OYNAT
+// =====================================
+
+function restart() {
+
+    progress = 0;
+
+    message.style.opacity = "0";
+
+    message.classList.remove(
+        "showMessage"
+    );
+
+    subtitle.classList.remove(
+        "showText"
+    );
+
+    small.classList.remove(
+        "showSmall"
+    );
+
+    createParticles();
+}
+
+
+draw();
+
+</script>
+
+</body>
+</html>
